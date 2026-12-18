@@ -55,6 +55,51 @@
   const ready = () => doc.classList.remove('anim-wait');
 
   /* ---------- reduced motion: the design exactly as drawn, nothing moves ---------- */
+
+  /* ---------- page chrome from the reference layout ----------
+     nav gains its hairline once the page scrolls; the left contents rail
+     appears after the hero, marks the story in view and jumps to it */
+  {
+    const nav = $('.nav');
+    const heroGrid = $('.rf .hero-grid');
+    let lastY = scrollY;
+    const toc = $('.rf .toc');
+    const rail = $('.toc-rail', toc);
+    const stories = $$('.col .story');
+    stories.forEach((sec, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', $('.story-title', sec).textContent);
+      b.appendChild(document.createElement('i'));
+      b.addEventListener('click', () => {
+        const y = sec.getBoundingClientRect().top + scrollY - 88;
+        window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      });
+      li.appendChild(b); rail.appendChild(li);
+    });
+    const marks = $$('i', rail);
+    const update = () => {
+      const y = scrollY;
+      nav.classList.toggle('scrolled', y > 4);
+      // like the reference: the nav slides away while reading down, returns on any scroll up
+      if (y > 64 && y > lastY + 2) nav.classList.add('nav-hidden');
+      else if (y < lastY - 2 || y <= 64) nav.classList.remove('nav-hidden');
+      lastY = y;
+      toc.classList.toggle('on', heroGrid.getBoundingClientRect().top < 0);
+      let cur = 0;
+      stories.forEach((sec, i) => { if (sec.getBoundingClientRect().top < innerHeight * 0.5) cur = i; });
+      marks.forEach((m, i) => {
+        m.style.width = i === cur ? '28px' : '16px';
+        m.style.opacity = i === cur ? '0.9' : '0.25';
+        m.parentNode.toggleAttribute('aria-current', i === cur);
+      });
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
   if (reduce || !window.gsap) { ready(); return; }
 
   gsap.defaults({ ease: 'power3.out' });
@@ -513,12 +558,10 @@
      TEXT SECTIONS between the mockups — eyebrow, heading, body and each
      list row / tag row rise softly into place one after another
      ====================================================================== */
-  $$('.txt[data-scene="text"]').forEach((sec) => {
-    const root = sec.firstElementChild;
-    const units = (el) => (el.tagName !== 'P' && /(^|\s)flex-col(\s|$)/.test(el.className) && el.children.length
-      ? Array.from(el.children).flatMap(units) : [el]);
-    const items = units(root);
+  $$('.col .story').forEach((sec) => {
+    const items = $$('.story-tag, .story-title, .story-text, .story-services, .story-pointers > li', sec);
     gsap.set(items, { opacity: 0, y: 18 });
+    gsap.set($('.story-split', sec), { opacity: 1 });
     onceInView(sec, () => {
       gsap.to(items, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, clearProps: 'transform' });
     }, 0.3);
