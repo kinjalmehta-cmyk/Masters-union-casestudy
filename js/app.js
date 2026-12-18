@@ -226,15 +226,26 @@
   }
 
   /* ======================================================================
-     S05  STUDENTS PHOTO — slow fade in with a subtle rise, then static
+     S05  STUDENTS BILLBOARD — slow fade in with a subtle rise; once settled,
+          the page on the billboard screen scrolls down like a real visit to
+          reveal the partner-logo strip, then holds. Billboard and room stay put.
      ====================================================================== */
   {
     const card = N('61653:10964');
+    const screen = N('61653:10973');
+    const strip = document.createElement('div');
+    strip.className = 'strip';
+    while (screen.firstChild) strip.appendChild(screen.firstChild);
+    screen.appendChild(strip);
+    // screen window is 337.87px tall; the page inside it is 447.03px
+    const SCROLL = -(447.033 - 337.869);
     gsap.set(card, { opacity: 0, y: 34 });
     onceInView(scene('students'), () => {
       gsap.timeline()
         .to(card, { opacity: 1, duration: 1.6, ease: 'power1.out' }, 0)
-        .to(card, { y: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0);
+        .to(card, { y: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0)
+        .to(strip, { y: SCROLL * 0.55, duration: 1.3, ease: 'power2.inOut' }, 1.9)
+        .to(strip, { y: SCROLL, duration: 1.1, ease: 'power2.inOut' }, '+=0.5');
     }, 0.3);
   }
 
