@@ -334,13 +334,19 @@
   }
 
   /* ======================================================================
-     S09  BUS-STOP HOARDING — a soft fade in, no movement, then static
+     S09  BUS-STOP HOARDING — the card glides up into place while the photo
+          inside settles from a gentle zoom, then stays static
      ====================================================================== */
   {
     const card = N('61653:13667');
-    gsap.set(card, { opacity: 0 });
+    const photo = N('61653:13668');
+    gsap.set(card, { opacity: 0, y: 48 });
+    gsap.set(photo, { scale: 1.08, transformOrigin: '50% 60%' });
     onceInView(scene('busstop'), () => {
-      gsap.to(card, { opacity: 1, duration: 1.3, ease: 'power1.out' });
+      gsap.timeline()
+        .to(card, { opacity: 1, duration: 1.0, ease: 'power2.out' }, 0)
+        .to(card, { y: 0, duration: 1.3, ease: 'power3.out', clearProps: 'transform' }, 0)
+        .to(photo, { scale: 1, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0);
     }, 0.3);
   }
 
