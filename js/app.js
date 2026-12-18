@@ -559,11 +559,31 @@
      list row / tag row rise softly into place one after another
      ====================================================================== */
   $$('.col .story').forEach((sec) => {
-    const items = $$('.story-tag, .story-title, .story-text, .story-services, .story-pointers > li', sec);
-    gsap.set(items, { opacity: 0, y: 18 });
+    // text first: label, title, copy, services
+    const head = $$('.story-tag, .story-title, .story-text, .story-services', sec);
+    // then the pointers, one by one: divider, number + heading, then each line
+    const groups = $$('.story-pointers > li', sec).map((li) => ({
+      rules: $$('.rule', li),
+      lead: [$('.story-badge', li), $('b', li)].filter(Boolean),
+      lines: $$('.rf-point', li).length ? $$('.rf-point', li) : $$(':scope > div > span', li),
+    }));
+    gsap.set(head, { opacity: 0, y: 18 });
+    groups.forEach((g) => {
+      gsap.set(g.rules, { scaleX: 0, transformOrigin: '0 50%' });
+      gsap.set(g.lead, { opacity: 0, y: 12 });
+      gsap.set(g.lines, { opacity: 0, y: 10 });
+    });
     gsap.set($('.story-split', sec), { opacity: 1 });
     onceInView(sec, () => {
-      gsap.to(items, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, clearProps: 'transform' });
+      const tl = gsap.timeline();
+      tl.to(head, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, clearProps: 'transform' }, 0);
+      let t = (head.length - 1) * 0.09 + 0.55;
+      groups.forEach((g) => {
+        if (g.rules.length) tl.to(g.rules, { scaleX: 1, duration: 0.7, ease: 'power2.inOut', clearProps: 'transform' }, t);
+        tl.to(g.lead, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, clearProps: 'transform' }, t + 0.05);
+        tl.to(g.lines, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.16, clearProps: 'transform' }, t + 0.3);
+        t += 0.3 + Math.max(0, g.lines.length - 1) * 0.16 + 0.35;
+      });
     }, 0.3);
   });
 
