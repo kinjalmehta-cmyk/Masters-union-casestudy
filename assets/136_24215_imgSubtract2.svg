@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="99.3846" height="72.8816" viewBox="0 0 99.3846 72.8816" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Subtract" filter="url(#filter0_gn_0_8)">
+<path d="M98.8324 72.3295H0.552137V0.552137H98.8324V72.3295ZM7.82362 4.59999C6.1397 4.59999 4.77401 5.95682 4.77382 7.63124C4.77382 9.30582 6.13958 10.6635 7.82362 10.6635C9.50751 10.6633 10.8724 9.30571 10.8724 7.63124C10.8723 5.95693 9.50739 4.60016 7.82362 4.59999Z" fill="#9CEAFF"/>
+</g>
+<defs>
+<filter id="filter0_gn_0_8" x="0" y="0" width="99.3845" height="72.8816" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.22639317810535431 0.22639317810535431" numOctaves="3" seed="4159" />
+<feDisplacementMap in="shape" scale="1.1042735576629639" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_8">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="3.6222908496856689 3.6222908496856689" stitchTiles="stitch" numOctaves="3" result="noise" seed="5783" />
+<feComponentTransfer in="noise" result="coloredNoise1">
+<feFuncR type="linear" slope="2" intercept="-0.5" />
+<feFuncG type="linear" slope="2" intercept="-0.5" />
+<feFuncB type="linear" slope="2" intercept="-0.5" />
+<feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="effect1_texture_0_8" in="coloredNoise1" result="noise1Clipped" />
+<feComponentTransfer in="noise1Clipped" result="color1">
+<feFuncA type="table" tableValues="0 0.2" />
+</feComponentTransfer>
+<feMerge result="effect2_noise_0_8">
+<feMergeNode in="effect1_texture_0_8" />
+<feMergeNode in="color1" />
+</feMerge>
+</filter>
+</defs>
+</svg>
