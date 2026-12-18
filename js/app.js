@@ -272,7 +272,39 @@
     loopInView(st, tl, 0.05);
   }
 
-  /* S07 typography — static by design. */
+  /* ======================================================================
+     S07  TYPEFACE & COLOURS — the card fades up, then each spec is called
+          out in turn: Headline, then Subtext, then CTA. Each label rises in,
+          its connecting line draws left → right, and the square endpoint
+          lands. The specimen on the right and the gradient Aa12 stay still.
+     ====================================================================== */
+  {
+    const card = N('61653:13430');
+    const steps = [0, 1, 2].map((k) => ({
+      grp: $(`.type-grp[data-type-step="${k}"]`, card),
+      line: $(`.type-line[data-type-step="${k}"]`, card),
+      sq: $(`.type-sq[data-type-step="${k}"]`, card),
+    }));
+    gsap.set(card, { opacity: 0, y: 22 });
+    steps.forEach((s) => {
+      gsap.set(s.grp, { opacity: 0, y: 10 });
+      gsap.set(s.line, { clipPath: 'inset(0% 100% 0% 0%)' });
+      gsap.set(s.sq, { opacity: 0 });
+    });
+    onceInView(scene('type'), () => {
+      const tl = gsap.timeline();
+      tl.to(card, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
+        .to(card, { y: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, 0);
+      let t = 0.6;
+      steps.forEach((s) => {
+        tl.to(s.grp, { opacity: 1, duration: 0.6, ease: 'power2.out' }, t)
+          .to(s.grp, { y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'transform' }, t)
+          .to(s.line, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power2.inOut' }, t + 0.45)
+          .to(s.sq, { opacity: 1, duration: 0.25, ease: 'power1.out' }, t + 0.95);
+        t += 1.3;
+      });
+    }, 0.35);
+  }
 
   /* ======================================================================
      S08  PROFILE + PHONE — card stays still; the phone's feed scrolls, holds
