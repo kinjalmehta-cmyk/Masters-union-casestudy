@@ -305,10 +305,86 @@
   {
     const tee = N('61653:13706');
     gsap.set(tee, { opacity: 0, y: 30 });
+
+    /* The TV screen plays the dev site's fund statement (Statement.astro) to
+       its end state, on a clock instead of scroll scrub, and a bit faster:
+       words brighten .5 → 1 in a stagger, strong words settle up 3px, each
+       icon chip opens its gap and pops in, and the two ribbons draw in from
+       the screen edges to the text, then complete through the middle. */
+    const tv = N('61653:13681');
+    const text = $('.tvf-text', tv);
+    const svg = $('.tvf-rib', tv);
+    const ribL = $('[data-tvf-ribbon="left"]', tv);
+    const ribR = $('[data-tvf-ribbon="right"]', tv);
+
+    // fix each line's width at its final size so opening chips push words
+    // along the line instead of re-centring it (as the dev site does)
+    $$('.tvf-l', text).forEach((l) => {
+      l.style.display = 'inline-block';
+      const w = Math.ceil(l.offsetWidth) + 1;
+      Object.assign(l.style, { display: 'block', width: `${w}px`, marginInline: 'auto', textAlign: 'left' });
+    });
+
+    // where along each path the ribbon reaches the statement's edges
+    const vb = svg.viewBox.baseVal;
+    const cs = getComputedStyle(svg);
+    const toVB = (x) => ((x - parseFloat(cs.left)) / parseFloat(cs.width)) * vb.width;
+    const edgeL = toVB(text.offsetLeft), edgeR = toVB(text.offsetLeft + text.offsetWidth);
+    const reach = (p, X) => {
+      const L = p.getTotalLength();
+      for (let i = 0; i <= 160; i++) if (p.getPointAtLength((L * i) / 160).x < X) return i / 160;
+      return 0.5;
+    };
+    const y = reach(ribR, edgeR);
+    const b = 1 - reach(ribL, edgeL);
+
+    // drawSVG-style segments [a, e] (fractions of the path) via dashes
+    const seg = (p) => {
+      const L = p.getTotalLength();
+      const o = { a: 0, e: 1 };
+      o.draw = () => {
+        const len = Math.max(0, o.e - o.a) * L;
+        p.style.strokeDasharray = `${len} ${L * 2}`;
+        p.style.strokeDashoffset = `${-o.a * L}`;
+      };
+      return o;
+    };
+    const sL = seg(ribL), sR = seg(ribR);
+
+    const words = $$('.tvf-w', text);
+    const items = $$('.tvf-w, .tvf-chip', text);
+    const p = 0.12, m = 0.5, h = 1.2, g = (i) => h + i * p;
+    const end = g(words.length - 1) + m;
+    const w0 = 0.3, w1 = 0.6;
+
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+    tl.fromTo(sL, { a: 1, e: 1 }, { a: 1 - b, duration: end - w0, onUpdate: sL.draw }, w0)
+      .to(sL, { a: 0, duration: w1, onUpdate: sL.draw }, end)
+      .fromTo(sR, { a: 0, e: 0 }, { e: y, duration: end - w0, onUpdate: sR.draw }, w0)
+      .to(sR, { e: 1, duration: w1, onUpdate: sR.draw }, end);
+    sL.draw(); sR.draw();
+
+    tl.fromTo(words, { opacity: 0.5 }, { opacity: 1, duration: m, ease: 'power1.out', stagger: { each: p, ease: 'none' } }, h);
+    words.forEach((w, i) => {
+      if (w.classList.contains('tvf-s')) tl.fromTo(w, { y: 3 }, { y: 0, duration: m, ease: 'power2.out', clearProps: 'transform' }, g(i));
+    });
+    let last = -1;
+    items.forEach((el) => {
+      if (el.classList.contains('tvf-w')) { last = words.indexOf(el); return; }
+      const t = g(Math.max(0, last)) + m * 0.4;
+      tl.fromTo(el, { width: '0em', marginLeft: '0em', marginRight: '0em' },
+                    { width: '1.0833em', marginLeft: '0.28em', marginRight: '0.03em', duration: 0.25, ease: 'power2.out' }, t - 0.1)
+        .fromTo(el, { opacity: 0, scale: 0.4, y: 12, rotate: -8 },
+                    { opacity: 1, scale: 1, y: 0, rotate: 2, duration: 0.45, ease: 'back.out(1.6)' }, t + 0.05)
+        .to(el, { rotate: 0, duration: 0.25, ease: 'power2.out', clearProps: 'transform' }, t + 0.5);
+    });
+    tl.progress(0).pause();
+
     onceInView(scene('tv-tee'), () => {
       gsap.timeline()
         .to(tee, { opacity: 1, duration: 1.6, ease: 'power1.out' }, 0)
         .to(tee, { y: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0);
+      gsap.delayedCall(0.35, () => tl.timeScale(1.7).play());
     }, 0.35);
   }
 
