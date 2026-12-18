@@ -244,8 +244,8 @@
       gsap.timeline()
         .to(card, { opacity: 1, duration: 1.6, ease: 'power1.out' }, 0)
         .to(card, { y: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0)
-        .to(strip, { y: SCROLL * 0.55, duration: 1.3, ease: 'power2.inOut' }, 1.9)
-        .to(strip, { y: SCROLL, duration: 1.1, ease: 'power2.inOut' }, '+=0.5');
+        .to(strip, { y: SCROLL * 0.55, duration: 0.75, ease: 'power2.inOut' }, 1.2)
+        .to(strip, { y: SCROLL, duration: 0.65, ease: 'power2.inOut' }, '+=0.25');
     }, 0.3);
   }
 
