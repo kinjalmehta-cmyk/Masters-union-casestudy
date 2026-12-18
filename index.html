@@ -188,6 +188,12 @@ img { image-rendering: auto; }
   .anim-wait .type-line { clip-path: inset(0 100% 0 0); }
 }
 
+/* ---- S08 profile card wrapper (keeps every layer at its design position) ---- */
+.pcard { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .anim-wait .txt[data-scene="text"] > *, .anim-wait [data-node-id="136:24216"] > * { opacity: 0; }
+}
+
 </style>
 </head>
 <body>

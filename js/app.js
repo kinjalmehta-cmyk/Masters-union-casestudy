@@ -307,9 +307,24 @@
   }
 
   /* ======================================================================
-     S08  PROFILE + PHONE — card stays still; the phone's feed scrolls, holds
+     S08  PROFILE + PHONE — the profile card glides up into place and its
+          orange cover unrolls top → bottom; the phone's feed scrolls, holds
      ====================================================================== */
   {
+    const panel = N('136:24216');
+    const pcard = document.createElement('div');
+    pcard.className = 'pcard';
+    while (panel.firstChild) pcard.appendChild(panel.firstChild);
+    panel.appendChild(pcard);
+    const cover = N('136:24221');
+    gsap.set(pcard, { opacity: 0, y: 36 });
+    gsap.set(cover, { clipPath: 'inset(0% 0% 100% 0%)' });
+    onceInView(scene('profile'), () => {
+      gsap.timeline()
+        .to(pcard, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
+        .to(pcard, { y: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, 0)
+        .to(cover, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.25);
+    }, 0.4);
     const feed = Array.from($('[data-name="MU_Final journey"]').children);
     onceInView(scene('profile'), () => {
       gsap.timeline({ delay: 0.6 })
@@ -319,15 +334,13 @@
   }
 
   /* ======================================================================
-     S09  BUS-STOP BANNER — rises and fades in, then static
+     S09  BUS-STOP HOARDING — a soft fade in, no movement, then static
      ====================================================================== */
   {
     const card = N('61653:13667');
-    gsap.set(card, { opacity: 0, y: 40 });
+    gsap.set(card, { opacity: 0 });
     onceInView(scene('busstop'), () => {
-      gsap.timeline()
-        .to(card, { opacity: 1, duration: 1.0, ease: 'power2.out' }, 0)
-        .to(card, { y: 0, duration: 1.3, ease: 'expo.out', clearProps: 'transform' }, 0);
+      gsap.to(card, { opacity: 1, duration: 1.3, ease: 'power1.out' });
     }, 0.3);
   }
 
@@ -473,22 +486,37 @@
     shot.src = asset('lapClean');
 
     onceInView(st, () => {
-      const tl = gsap.timeline({ delay: 0.45 });
+      const tl = gsap.timeline({ delay: 0.3 });
       // S11 — power on
       tl.to(off, { backgroundColor: '#15181c', duration: 0.22, ease: 'power1.in' })
         .to(glow, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '<0.05')
-        .fromTo(off, { clipPath: 'inset(0% 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)', duration: 1.25, ease: 'power2.inOut' }, '+=0.12')
-        .fromTo(scan, { top: '-18%', opacity: 0.9 }, { top: '100%', duration: 1.25, ease: 'power2.inOut' }, '<')
+        .fromTo(off, { clipPath: 'inset(0% 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)', duration: 0.95, ease: 'power2.inOut' }, '+=0.08')
+        .fromTo(scan, { top: '-18%', opacity: 0.9 }, { top: '100%', duration: 0.95, ease: 'power2.inOut' }, '<')
         .set(scan, { opacity: 0 })
-        .fromTo(shot, { filter: 'brightness(1.35)' }, { filter: 'brightness(1)', duration: 1.4, ease: 'power2.out', clearProps: 'filter' }, '<-0.6')
-        .to(glow, { opacity: 0.22, duration: 1.4, ease: 'power2.out' }, '<');
+        .fromTo(shot, { filter: 'brightness(1.35)' }, { filter: 'brightness(1)', duration: 1.1, ease: 'power2.out', clearProps: 'filter' }, '<-0.45')
+        .to(glow, { opacity: 0.22, duration: 1.1, ease: 'power2.out' }, '<');
       // S12 — the venture stack, one card at a time, then hold on the final stack
-      tl.addLabel('stack', '+=0.6');
+      tl.addLabel('stack', '+=0.35');
       cards.slice(1).forEach((c, i) => {
-        tl.to(view, { s: c.S, duration: 1.05, ease: 'power2.inOut', onUpdate: render }, i ? '+=0.35' : 'stack');
+        tl.to(view, { s: c.S, duration: 0.7, ease: 'power2.inOut', onUpdate: render }, i ? '+=0.2' : 'stack');
       });
     }, 0.5);
   }
+
+  /* ======================================================================
+     TEXT SECTIONS between the mockups — eyebrow, heading, body and each
+     list row / tag row rise softly into place one after another
+     ====================================================================== */
+  $$('.txt[data-scene="text"]').forEach((sec) => {
+    const root = sec.firstElementChild;
+    const units = (el) => (el.tagName !== 'P' && /(^|\s)flex-col(\s|$)/.test(el.className) && el.children.length
+      ? Array.from(el.children).flatMap(units) : [el]);
+    const items = units(root);
+    gsap.set(items, { opacity: 0, y: 18 });
+    onceInView(sec, () => {
+      gsap.to(items, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, clearProps: 'transform' });
+    }, 0.3);
+  });
 
   ready();
 })();
